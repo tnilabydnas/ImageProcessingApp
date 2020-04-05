@@ -14,6 +14,8 @@ import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
+import android.graphics.Color;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
@@ -35,6 +37,7 @@ public class MainActivity extends AppCompatActivity {
     private int WRITE_STORAGE_PERMISSION = 2;
     private int PICK_IMAGE_REQUEST = 3;
     private Bitmap currentlyVisibleBitmap;
+    private Drawable initialLoadButton;
 
     static {
         System.loadLibrary("native-lib");
@@ -48,13 +51,20 @@ public class MainActivity extends AppCompatActivity {
         setRequestedOrientation (ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         askForPermissions();
 
+        ImageView imageView = findViewById(R.id.loadedImage);
+        imageView.setImageResource(R.drawable.startup);
+
         Button loadImage = findViewById(R.id.loadImageButton);
+        initialLoadButton = loadImage.getBackground();
         loadImage.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 loadImage();
             }
         });
+        int orange = Color.rgb(255, 165, 0);
+        loadImage.setBackgroundColor(orange);
+
 
         Button processImage = findViewById(R.id.processImageButton);
         processImage.setOnClickListener(new View.OnClickListener() {
@@ -100,9 +110,14 @@ public class MainActivity extends AppCompatActivity {
             try {
                 Bitmap bitmap = MediaStore.Images.Media.getBitmap(getContentResolver(), uri);
 
-                currentlyVisibleBitmap = bitmap;
+                currentlyVisibleBitmap = bitmap.copy(bitmap.getConfig(),false);
                 ImageView imageView = findViewById(R.id.loadedImage);
                 imageView.setImageBitmap(bitmap);
+                if(initialLoadButton != null) {
+                    Button button = findViewById(R.id.loadImageButton);
+                    button.setBackground(initialLoadButton);
+                    initialLoadButton = null;
+                }
             } catch (IOException e) {
                 e.printStackTrace();
             }
@@ -114,8 +129,14 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void saveImage() {
-        MediaStore.Images.Media.insertImage(getContentResolver(),currentlyVisibleBitmap,"asd","asd");
-
+        if(currentlyVisibleBitmap != null) {
+            Bitmap imageToSave = currentlyVisibleBitmap.copy(currentlyVisibleBitmap.getConfig(), false);
+            MediaStore.Images.Media.insertImage(getContentResolver(), imageToSave, "asd", "asd");
+            imageToSave.recycle();
+            Toast.makeText(getApplicationContext(), "Saved to Pictures!", Toast.LENGTH_SHORT).show();
+        }
+        else
+            Toast.makeText(getApplicationContext(),"Save failed for some reason!",Toast.LENGTH_SHORT).show();
         //OR?
 //        ContextWrapper wrapper = new ContextWrapper(getApplicationContext());
 //        File file = wrapper.getDir("imageDir", Context.MODE_PRIVATE);
