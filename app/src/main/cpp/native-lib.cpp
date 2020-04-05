@@ -1,10 +1,37 @@
 #include <jni.h>
+#include "bitmap.h"
+#include "bitmap.cpp"
 #include <string>
 
-extern "C" JNIEXPORT jstring JNICALL
-Java_com_example_imageprocessingapp_MainActivity_stringFromJNI(
-        JNIEnv* env,
-        jobject /* this */) {
-    std::string hello = "Hello from C++";
-    return env->NewStringUTF(hello.c_str());
+static native_bitmap bitmap;
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_example_imageprocessingapp_MainActivity_native_1init_1bitmap(JNIEnv *env, jobject thiz, jint width, jint height)
+{
+    init_bitmap_memory(&bitmap,width,height);
+}
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_example_imageprocessingapp_MainActivity_native_1set_1bitmap_1row(JNIEnv *env, jobject thiz, jint index, jintArray pixels)
+{
+    int c_pixels[bitmap.width];
+    env->GetIntArrayRegion(pixels, 0, bitmap.width, c_pixels);
+    set_bitmap_row_from_integers(&bitmap, index , c_pixels);
+}
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_example_imageprocessingapp_MainActivity_native_1get_1bitmap_1row(JNIEnv *env, jobject thiz, jint index, jintArray pixels)
+{
+    int c_pixels[bitmap.width];
+    get_bitmap_row_as_integers(&bitmap, index, c_pixels);
+    env->SetIntArrayRegion(pixels, 0, bitmap.width, c_pixels);
+}
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_example_imageprocessingapp_MainActivity_native_1destroy_1bitmap(JNIEnv *env, jobject thiz)
+{
+    delete_bitmap(&bitmap);
 }

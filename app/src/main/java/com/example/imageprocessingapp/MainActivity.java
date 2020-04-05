@@ -125,7 +125,21 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void processImage() {
-        Toast.makeText(getApplicationContext(),"Not yet implemeted!",Toast.LENGTH_SHORT).show();
+        //Toast.makeText(getApplicationContext(),"Not yet implemeted!",Toast.LENGTH_SHORT).show();
+        native_init_bitmap(currentlyVisibleBitmap.getWidth(), currentlyVisibleBitmap.getHeight());
+
+        long startTime = System.nanoTime();
+        sendBitmapToNative();
+        getBitmapFromNative();
+        long endTime   = System.nanoTime();
+        long totalTime = endTime - startTime;
+        System.out.print("TIME:");
+        System.out.println(totalTime/1000000);
+
+        native_destroy_bitmap();
+
+        ImageView imageView = findViewById(R.id.loadedImage);
+        imageView.setImageBitmap(currentlyVisibleBitmap);
     }
 
     private void saveImage() {
@@ -155,5 +169,29 @@ public class MainActivity extends AppCompatActivity {
 //        }
     }
 
-    public native String stringFromJNI();
+    private void sendBitmapToNative() {
+        int width = currentlyVisibleBitmap.getWidth();
+        int height = currentlyVisibleBitmap.getHeight();
+        int[] pixels = new int[width];
+        for (int i = 0; i < height; ++i) {
+            currentlyVisibleBitmap.getPixels(pixels, 0, width, 0, i, width, 1);
+            native_set_bitmap_row(i, pixels);
+        }
+    }
+    private void getBitmapFromNative() {
+        int width = currentlyVisibleBitmap.getWidth();
+        int height = currentlyVisibleBitmap.getHeight();
+        Bitmap bitmap = Bitmap.createBitmap(width,height, currentlyVisibleBitmap.getConfig());
+        int[] pixels = new int[width];
+        for (int i=0; i<height; ++i) {
+            native_get_bitmap_row(i, pixels);
+            bitmap.setPixels(pixels,0,width,0,i,width,1);
+        }
+        currentlyVisibleBitmap = bitmap;
+    }
+
+    private native void native_init_bitmap(int width, int height);
+    private native void native_set_bitmap_row(int i, int[] pixels);
+    private native void native_get_bitmap_row(int i, int[] pixels);
+    private native void native_destroy_bitmap();
 }
