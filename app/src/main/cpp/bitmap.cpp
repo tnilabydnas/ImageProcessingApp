@@ -11,16 +11,8 @@ void init_bitmap_memory(native_bitmap* bitmap, int width, int height)
     bitmap->height = height;
     unsigned int total_size = width*height;
 
-    bitmap->red_width = width;
-    bitmap->red_height = height;
     bitmap->red = new unsigned char[total_size];
-
-    bitmap->green_height = height;
-    bitmap->green_width = width;
     bitmap->green = new unsigned char[total_size];
-
-    bitmap->blue_height = height;
-    bitmap->blue_width = width;
     bitmap->blue = new unsigned char[total_size];
 }
 

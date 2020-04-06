@@ -30,6 +30,8 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ThreadPoolExecutor;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -37,6 +39,7 @@ public class MainActivity extends AppCompatActivity {
     private int WRITE_STORAGE_PERMISSION = 2;
     private int PICK_IMAGE_REQUEST = 3;
     private Bitmap currentlyVisibleBitmap;
+    private Bitmap undoBitmap = null;
     private Drawable initialLoadButton;
 
     static {
@@ -79,6 +82,14 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 saveImage();
+            }
+        });
+
+        Button undoButton = findViewById(R.id.undoButton);
+        undoButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                undoProcessing();
             }
         });
     }
@@ -125,7 +136,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void processImage() {
-        //Toast.makeText(getApplicationContext(),"Not yet implemeted!",Toast.LENGTH_SHORT).show();
+        undoBitmap = currentlyVisibleBitmap.copy(currentlyVisibleBitmap.getConfig(),true);
         native_init_bitmap(currentlyVisibleBitmap.getWidth(), currentlyVisibleBitmap.getHeight());
 
         long startTime = System.nanoTime();
@@ -144,7 +155,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void saveImage() {
         if(currentlyVisibleBitmap != null) {
-            Bitmap imageToSave = currentlyVisibleBitmap.copy(currentlyVisibleBitmap.getConfig(), false);
+            Bitmap imageToSave = currentlyVisibleBitmap.copy(currentlyVisibleBitmap.getConfig(), true);
             MediaStore.Images.Media.insertImage(getContentResolver(), imageToSave, "asd", "asd");
             imageToSave.recycle();
             Toast.makeText(getApplicationContext(), "Saved to Pictures!", Toast.LENGTH_SHORT).show();
@@ -169,15 +180,43 @@ public class MainActivity extends AppCompatActivity {
 //        }
     }
 
-    private void sendBitmapToNative() {
-        int width = currentlyVisibleBitmap.getWidth();
-        int height = currentlyVisibleBitmap.getHeight();
-        int[] pixels = new int[width];
-        for (int i = 0; i < height; ++i) {
-            currentlyVisibleBitmap.getPixels(pixels, 0, width, 0, i, width, 1);
-            native_set_bitmap_row(i, pixels);
+    private void undoProcessing() {
+        if(undoBitmap != null) {
+            currentlyVisibleBitmap = undoBitmap;
+            undoBitmap = null;
+
+            ImageView imageView = findViewById(R.id.loadedImage);
+            imageView.setImageBitmap(currentlyVisibleBitmap);
+        }
+        else {
+            Toast.makeText(getApplicationContext(),"Can't UNDO",Toast.LENGTH_SHORT).show();
         }
     }
+
+    private class SendRowToNative implements Runnable {
+        private int index;
+
+        public SendRowToNative(int i) {
+            index = i;
+        }
+
+        public void run() {
+            int width = currentlyVisibleBitmap.getWidth();
+            int[] pixels = new int[width];
+            currentlyVisibleBitmap.getPixels(pixels, 0, width, 0, index, width, 1);
+            native_set_bitmap_row(index, pixels);
+        }
+    }
+    private void sendBitmapToNative() {
+        int height = currentlyVisibleBitmap.getHeight();
+        ThreadPoolExecutor executor = (ThreadPoolExecutor) Executors.newCachedThreadPool();
+        for (int i = 0; i < height; ++i) {
+            SendRowToNative sendRowToNative = new SendRowToNative(i);
+            executor.execute(sendRowToNative);
+        }
+        executor.shutdown();
+    }
+
     private void getBitmapFromNative() {
         int width = currentlyVisibleBitmap.getWidth();
         int height = currentlyVisibleBitmap.getHeight();

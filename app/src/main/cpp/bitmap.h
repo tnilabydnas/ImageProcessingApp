@@ -9,12 +9,7 @@ struct native_bitmap
 {
     unsigned int width;
     unsigned int height;
-    unsigned int red_width;
-    unsigned int red_height;
-    unsigned int green_width;
-    unsigned int green_height;
-    unsigned int blue_width;
-    unsigned int blue_height;
+
     unsigned char* red;
     unsigned char* green;
     unsigned char* blue;
