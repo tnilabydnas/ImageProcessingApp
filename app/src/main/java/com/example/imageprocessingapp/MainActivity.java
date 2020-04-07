@@ -122,7 +122,7 @@ public class MainActivity extends AppCompatActivity {
             try {
                 Bitmap bitmap = MediaStore.Images.Media.getBitmap(getContentResolver(), uri);
 
-                currentlyVisibleBitmap = bitmap.copy(bitmap.getConfig(),false);
+                currentlyVisibleBitmap = bitmap.copy(bitmap.getConfig(),true);
                 ImageView imageView = findViewById(R.id.loadedImage);
                 imageView.setImageBitmap(bitmap);
                 if(initialLoadButton != null) {
@@ -159,30 +159,14 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void saveImage() {
-        if(currentlyVisibleBitmap != null) {
+        try{
             Bitmap imageToSave = currentlyVisibleBitmap.copy(currentlyVisibleBitmap.getConfig(), true);
             MediaStore.Images.Media.insertImage(getContentResolver(), imageToSave, "", "Created by ImageProcessingApp");
             imageToSave.recycle();
             Toast.makeText(getApplicationContext(), "Saved to Pictures!", Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            Toast.makeText(getApplicationContext(), "Save failed for some reason!", Toast.LENGTH_SHORT).show();
         }
-        else
-            Toast.makeText(getApplicationContext(),"Save failed for some reason!",Toast.LENGTH_SHORT).show();
-        //OR?
-//        ContextWrapper wrapper = new ContextWrapper(getApplicationContext());
-//        File file = wrapper.getDir("imageDir", Context.MODE_PRIVATE);
-//        file = new File(file, "UniqueFileName"+".jpg");
-//        try {
-//            OutputStream stream = new FileOutputStream(file);
-//            currentlyVisibleBitmap.compress(Bitmap.CompressFormat.JPEG,100,stream);
-//            stream.flush();
-//            stream.close();
-//            Uri savedImageURI = Uri.parse(file.getAbsolutePath());
-//            Toast.makeText(getApplicationContext(),"SAVED to "+savedImageURI.toString(),Toast.LENGTH_LONG).show();
-//        } catch (IOException e)
-//        {
-//            e.printStackTrace();
-//            Toast.makeText(getApplicationContext(),"Not SAVED",Toast.LENGTH_SHORT).show();
-//        }
     }
 
     private void undoProcessing() {
