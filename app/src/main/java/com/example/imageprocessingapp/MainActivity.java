@@ -247,6 +247,7 @@ public class MainActivity extends AppCompatActivity {
             array.add(getRowFromNative);
             executor.execute(getRowFromNative);
         }
+        executor.shutdown();
         for (int i=0; i<height; ++i) {
             bitmap.setPixels(array.get(i).pixels,0,width,0,i,width,1);
         }
