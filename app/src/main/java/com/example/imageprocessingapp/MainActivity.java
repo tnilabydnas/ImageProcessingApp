@@ -30,6 +30,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.util.ArrayList;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadPoolExecutor;
 
@@ -136,21 +137,25 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void processImage() {
-        undoBitmap = currentlyVisibleBitmap.copy(currentlyVisibleBitmap.getConfig(),true);
-        native_init_bitmap(currentlyVisibleBitmap.getWidth(), currentlyVisibleBitmap.getHeight());
+        if(currentlyVisibleBitmap != null) {
+            undoBitmap = currentlyVisibleBitmap.copy(currentlyVisibleBitmap.getConfig(), true);
+            native_init_bitmap(currentlyVisibleBitmap.getWidth(), currentlyVisibleBitmap.getHeight());
 
-        long startTime = System.nanoTime();
-        sendBitmapToNative();
-        getBitmapFromNative();
-        long endTime   = System.nanoTime();
-        long totalTime = endTime - startTime;
-        System.out.print("TIME:");
-        System.out.println(totalTime/1000000);
+            long startTime = System.nanoTime();
+            sendBitmapToNative();
+            getBitmapFromNative();
+            long endTime = System.nanoTime();
+            long totalTime = endTime - startTime;
+            System.out.print("TIME:");
+            System.out.println(totalTime / 1000000);
 
-        native_destroy_bitmap();
+            native_destroy_bitmap();
 
-        ImageView imageView = findViewById(R.id.loadedImage);
-        imageView.setImageBitmap(currentlyVisibleBitmap);
+            ImageView imageView = findViewById(R.id.loadedImage);
+            imageView.setImageBitmap(currentlyVisibleBitmap);
+        }
+        else
+            Toast.makeText(getApplicationContext(),"Load an image!",Toast.LENGTH_SHORT).show();
     }
 
     private void saveImage() {
@@ -216,15 +221,34 @@ public class MainActivity extends AppCompatActivity {
         }
         executor.shutdown();
     }
+    private class GetRowFromNative implements Runnable {
+        private int index;
+        public int[] pixels;
+
+        public GetRowFromNative(int i) {
+            index = i;
+        }
+
+        public void run() {
+            int width = currentlyVisibleBitmap.getWidth();
+            pixels = new int[width];
+            native_get_bitmap_row(index, pixels);
+        }
+    }
 
     private void getBitmapFromNative() {
         int width = currentlyVisibleBitmap.getWidth();
         int height = currentlyVisibleBitmap.getHeight();
         Bitmap bitmap = Bitmap.createBitmap(width,height, currentlyVisibleBitmap.getConfig());
-        int[] pixels = new int[width];
+        ThreadPoolExecutor executor = (ThreadPoolExecutor) Executors.newCachedThreadPool();
+        ArrayList<GetRowFromNative> array = new ArrayList<>();
         for (int i=0; i<height; ++i) {
-            native_get_bitmap_row(i, pixels);
-            bitmap.setPixels(pixels,0,width,0,i,width,1);
+            GetRowFromNative getRowFromNative = new GetRowFromNative(i);
+            array.add(getRowFromNative);
+            executor.execute(getRowFromNative);
+        }
+        for (int i=0; i<height; ++i) {
+            bitmap.setPixels(array.get(i).pixels,0,width,0,i,width,1);
         }
         currentlyVisibleBitmap = bitmap;
     }
