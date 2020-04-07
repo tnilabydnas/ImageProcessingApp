@@ -161,7 +161,7 @@ public class MainActivity extends AppCompatActivity {
     private void saveImage() {
         if(currentlyVisibleBitmap != null) {
             Bitmap imageToSave = currentlyVisibleBitmap.copy(currentlyVisibleBitmap.getConfig(), true);
-            MediaStore.Images.Media.insertImage(getContentResolver(), imageToSave, "asd", "asd");
+            MediaStore.Images.Media.insertImage(getContentResolver(), imageToSave, "", "Created by ImageProcessingApp");
             imageToSave.recycle();
             Toast.makeText(getApplicationContext(), "Saved to Pictures!", Toast.LENGTH_SHORT).show();
         }
