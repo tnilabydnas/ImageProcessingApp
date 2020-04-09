@@ -43,3 +43,14 @@ void delete_bitmap(native_bitmap* bitmap)
     delete[] bitmap->green;
     delete[] bitmap->blue;
 }
+
+void invert_colors(native_bitmap* bitmap)
+{
+    for(int i=0; i<bitmap->height; ++i)
+        for(int j=0; j<bitmap->width; ++j)
+        {
+            bitmap->red[(bitmap->width * i)+j] = 255 - bitmap->red[(bitmap->width * i)+j];
+            bitmap->green[(bitmap->width * i)+j] = 255 - bitmap->green[(bitmap->width * i)+j];
+            bitmap->blue[(bitmap->width * i)+j] = 255 - bitmap->blue[(bitmap->width * i)+j];
+        }
+}

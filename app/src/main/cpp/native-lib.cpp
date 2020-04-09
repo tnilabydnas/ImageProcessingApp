@@ -35,3 +35,10 @@ Java_com_example_imageprocessingapp_MainActivity_native_1destroy_1bitmap(JNIEnv 
 {
     delete_bitmap(&bitmap);
 }
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_example_imageprocessingapp_MainActivity_native_1invert_1colors(JNIEnv *env, jobject thiz)
+{
+    invert_colors(&bitmap);
+}

@@ -36,9 +36,10 @@ import java.util.concurrent.ThreadPoolExecutor;
 
 public class MainActivity extends AppCompatActivity {
 
-    private int READ_STORAGE_PERMISSION = 1;
-    private int WRITE_STORAGE_PERMISSION = 2;
-    private int PICK_IMAGE_REQUEST = 3;
+    private final int READ_STORAGE_PERMISSION = 1;
+    private final int WRITE_STORAGE_PERMISSION = 2;
+    private final int PICK_IMAGE_REQUEST = 3;
+    private final int PICK_OPTION_REQUEST = 4;
     private Bitmap currentlyVisibleBitmap;
     private Bitmap undoBitmap = null;
     private Drawable initialLoadButton;
@@ -134,25 +135,31 @@ public class MainActivity extends AppCompatActivity {
                 e.printStackTrace();
             }
         }
+
+        if (requestCode == PICK_OPTION_REQUEST) {
+            if (resultCode == RESULT_OK && data != null) {
+                int chosenOption = data.getIntExtra("optionChosen", 0);
+                undoBitmap = currentlyVisibleBitmap.copy(currentlyVisibleBitmap.getConfig(), true);
+
+                if(chosenOption == 0)
+                {
+                    native_invert_colors();
+                }
+
+                getBitmapFromNative();
+                ImageView imageView = findViewById(R.id.loadedImage);
+                imageView.setImageBitmap(currentlyVisibleBitmap);
+            }
+            native_destroy_bitmap();
+        }
     }
 
     private void processImage() {
         if(currentlyVisibleBitmap != null) {
-            undoBitmap = currentlyVisibleBitmap.copy(currentlyVisibleBitmap.getConfig(), true);
             native_init_bitmap(currentlyVisibleBitmap.getWidth(), currentlyVisibleBitmap.getHeight());
-
-            long startTime = System.nanoTime();
             sendBitmapToNative();
-            getBitmapFromNative();
-            long endTime = System.nanoTime();
-            long totalTime = endTime - startTime;
-            System.out.print("TIME:");
-            System.out.println(totalTime / 1000000);
 
-            native_destroy_bitmap();
-
-            ImageView imageView = findViewById(R.id.loadedImage);
-            imageView.setImageBitmap(currentlyVisibleBitmap);
+            startActivityForResult(new Intent(MainActivity.this, PickOption.class), PICK_OPTION_REQUEST);
         }
         else
             Toast.makeText(getApplicationContext(),"Load an image!",Toast.LENGTH_SHORT).show();
@@ -242,4 +249,6 @@ public class MainActivity extends AppCompatActivity {
     private native void native_set_bitmap_row(int i, int[] pixels);
     private native void native_get_bitmap_row(int i, int[] pixels);
     private native void native_destroy_bitmap();
+
+    private native void native_invert_colors();
 }

@@ -20,6 +20,8 @@ void set_bitmap_row_from_integers(native_bitmap*, int, int*);
 void get_bitmap_row_as_integers(native_bitmap*, int, int*);
 void delete_bitmap(native_bitmap*);
 
+void invert_colors(native_bitmap*);
+
 inline unsigned char red(int pixel) { return (unsigned char)((pixel >> 16) & 0xFF); }
 inline unsigned char green(int pixel) { return (unsigned char)((pixel >> 8) & 0xFF); }
 inline unsigned char blue(int pixel) { return (unsigned char)(pixel & 0xFF); }
