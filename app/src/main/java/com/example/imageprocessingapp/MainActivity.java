@@ -140,15 +140,29 @@ public class MainActivity extends AppCompatActivity {
             if (resultCode == RESULT_OK && data != null) {
                 int chosenOption = data.getIntExtra("optionChosen", 0);
                 undoBitmap = currentlyVisibleBitmap.copy(currentlyVisibleBitmap.getConfig(), true);
+                long startTime = 0;
 
-                if(chosenOption == 0)
-                {
-                    native_invert_colors();
+                switch (chosenOption) {
+                    case 0:
+                        startTime = System.nanoTime();
+                        native_invert_colors();
+                        break;
+
+                    case 1:
+                        startTime = System.nanoTime();
+                        break;
+
+                    default:
+                        break;
                 }
 
                 getBitmapFromNative();
                 ImageView imageView = findViewById(R.id.loadedImage);
                 imageView.setImageBitmap(currentlyVisibleBitmap);
+
+                long endTime = System.nanoTime();
+                String toPrint = "Total time taken: " + String.valueOf( (endTime-startTime)/1000000 ) + "ms";
+                Toast.makeText(getApplicationContext(),toPrint,Toast.LENGTH_LONG).show();
             }
             native_destroy_bitmap();
         }
