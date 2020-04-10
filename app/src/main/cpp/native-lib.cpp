@@ -45,3 +45,10 @@ Java_com_example_imageprocessingapp_MainActivity_native_1invert_1colors(JNIEnv *
 {
     invert_colors(&bitmap, number_of_cores);
 }
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_example_imageprocessingapp_MainActivity_native_1greyscale(JNIEnv *env, jobject thiz)
+{
+    greyscale(&bitmap, number_of_cores);
+}

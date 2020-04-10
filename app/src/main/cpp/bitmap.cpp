@@ -45,6 +45,24 @@ void delete_bitmap(native_bitmap* bitmap)
     delete[] bitmap->blue;
 }
 
+static void split_work_between_threads(native_bitmap* bitmap, int number_of_threads, void (*function_to_apply)(native_bitmap*,int,int))
+{
+    std::thread threads[number_of_threads];
+
+    int startAt = 0;
+    int endAt = (int)(bitmap->height / number_of_threads);
+    for(int i=0; i<number_of_threads - 1; ++i)
+    {
+        threads[i] = std::thread(function_to_apply,bitmap, startAt, endAt);
+        startAt = endAt;
+        endAt += (int)(bitmap->height / number_of_threads);
+    }
+    threads[number_of_threads - 1] = std::thread(function_to_apply,bitmap, startAt, bitmap->height);
+
+    for(int i=0;i<number_of_threads;++i)
+        threads[i].join();
+}
+
 static void invert_colors_split_work(native_bitmap* bitmap, int start, int end)
 {
     for(int i = start; i<end; ++i)
@@ -60,22 +78,28 @@ static void invert_colors_split_work(native_bitmap* bitmap, int start, int end)
     }
 }
 
+static void greyscale_split_work(native_bitmap* bitmap, int start, int end)
+{
+    for(int i=start; i<end; ++i)
+    {
+        int offset = bitmap->width * i;
+        int cap = offset + bitmap->width;
+        for(int j = offset; j<cap; ++j)
+        {
+            int value_of_grey = (int)( (bitmap->red[j] + bitmap->green[j] + bitmap->blue[j])/3 );
+            bitmap->red[j] = value_of_grey;
+            bitmap->green[j] = value_of_grey;
+            bitmap->blue[j] = value_of_grey;
+        }
+    }
+}
+
 void invert_colors(native_bitmap* bitmap, int number_of_cores)
 {
-    
-    std::thread threads[number_of_cores];
+    split_work_between_threads(bitmap, number_of_cores*2, invert_colors_split_work);
+}
 
-    int startAt = 0;
-    int endAt = (int)(bitmap->height / number_of_cores);
-    for(int i=0; i<number_of_cores - 1; ++i)
-    {
-        threads[i] = std::thread(invert_colors_split_work,bitmap, startAt, endAt);
-        startAt = endAt;
-        endAt += (int)(bitmap->height / number_of_cores);
-    }
-    if(number_of_cores > 1)
-        threads[number_of_cores - 1] = std::thread(invert_colors_split_work,bitmap, startAt, bitmap->height);
-
-    for(int i=0;i<number_of_cores;++i)
-        threads[i].join();
+void greyscale(native_bitmap* bitmap, int number_of_cores)
+{
+    split_work_between_threads(bitmap, number_of_cores*2, greyscale_split_work);
 }

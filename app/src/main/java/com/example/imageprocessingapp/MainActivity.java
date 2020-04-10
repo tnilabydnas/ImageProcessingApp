@@ -150,6 +150,7 @@ public class MainActivity extends AppCompatActivity {
 
                     case 1:
                         startTime = System.nanoTime();
+                        native_greyscale();
                         break;
 
                     default:
@@ -265,4 +266,5 @@ public class MainActivity extends AppCompatActivity {
     private native void native_destroy_bitmap();
 
     private native void native_invert_colors();
+    private native void native_greyscale();
 }
