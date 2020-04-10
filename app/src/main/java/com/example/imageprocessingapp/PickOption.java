@@ -23,12 +23,12 @@ public class PickOption extends AppCompatActivity {
         setTitle("Choose an option");
 
         ListView listView1 = findViewById(R.id.optionsListView);
-        String[] someColors = new String[] { "Invert colors", "Do nothing"};
-        ArrayList<String> colorArrayList = new ArrayList<String>();
-        colorArrayList.addAll( Arrays.asList(someColors) );
+        String[] someOptions = new String[] { "Invert colors", "Do nothing"};
+        ArrayList<String> optionArrayList = new ArrayList<String>();
+        optionArrayList.addAll( Arrays.asList(someOptions) );
         
         ArrayAdapter<String> listAdapter1 = new ArrayAdapter<String>(this, R.layout.simple_list_row,
-                colorArrayList);
+                optionArrayList);
 
         listView1.setAdapter(listAdapter1);
 
