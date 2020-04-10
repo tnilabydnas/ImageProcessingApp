@@ -153,6 +153,11 @@ public class MainActivity extends AppCompatActivity {
                         native_greyscale();
                         break;
 
+                    case 2:
+                        startTime = System.nanoTime();
+                        native_black_or_white();
+                        break;
+
                     default:
                         break;
                 }
@@ -267,4 +272,5 @@ public class MainActivity extends AppCompatActivity {
 
     private native void native_invert_colors();
     private native void native_greyscale();
+    private native void native_black_or_white();
 }

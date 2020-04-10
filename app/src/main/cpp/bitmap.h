@@ -7,12 +7,12 @@
 
 struct native_bitmap
 {
-    unsigned int width;
-    unsigned int height;
+    int width;
+    int height;
 
-    unsigned char* red;
-    unsigned char* green;
-    unsigned char* blue;
+    uint8_t* red;
+    uint8_t* green;
+    uint8_t* blue;
 };
 
 void init_bitmap_memory(native_bitmap*, int, int);
@@ -22,10 +22,11 @@ void delete_bitmap(native_bitmap*);
 
 void invert_colors(native_bitmap*, int);
 void greyscale(native_bitmap*, int);
+void black_or_white(native_bitmap*, int);
 
-inline unsigned char red(int pixel) { return (unsigned char)((pixel >> 16) & 0xFF); }
-inline unsigned char green(int pixel) { return (unsigned char)((pixel >> 8) & 0xFF); }
-inline unsigned char blue(int pixel) { return (unsigned char)(pixel & 0xFF); }
+inline uint8_t red(int pixel) { return (uint8_t)((pixel >> 16) & 0xFF); }
+inline uint8_t green(int pixel) { return (uint8_t)((pixel >> 8) & 0xFF); }
+inline uint8_t blue(int pixel) { return (uint8_t)(pixel & 0xFF); }
 inline int rgb(int red, int green, int blue) { return (0xFF << 24) | (red << 16) | (green << 8) | blue; }
 
 

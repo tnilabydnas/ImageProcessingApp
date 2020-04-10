@@ -4,6 +4,7 @@
 #include "bitmap.h"
 #include <android/log.h>
 #include <thread>
+
 #define LOG __android_log_print(ANDROID_LOG_VERBOSE, "ImageProcessingApp",
 
 void init_bitmap_memory(native_bitmap* bitmap, int width, int height)
@@ -12,9 +13,9 @@ void init_bitmap_memory(native_bitmap* bitmap, int width, int height)
     bitmap->height = height;
     unsigned int total_size = width*height;
 
-    bitmap->red = new unsigned char[total_size];
-    bitmap->green = new unsigned char[total_size];
-    bitmap->blue = new unsigned char[total_size];
+    bitmap->red = new uint8_t[total_size];
+    bitmap->green = new uint8_t[total_size];
+    bitmap->blue = new uint8_t[total_size];
 }
 
 void set_bitmap_row_from_integers(native_bitmap* bitmap, int index, int* pixels)
@@ -78,6 +79,20 @@ static void invert_colors_split_work(native_bitmap* bitmap, int start, int end)
     }
 }
 
+static void black_or_white_split_work(native_bitmap* bitmap, int start, int end)
+{
+    for(int i = start; i<end; ++i)
+    {
+        int offset = bitmap->width * i;
+        int cap = offset + bitmap->width;
+        for(int j = offset; j<cap; ++j)
+        {
+            int brightness = (int)(0.2126*bitmap->red[j] + 0.7152*bitmap->green[j] + 0.0722*bitmap->blue[j]);
+            bitmap->red[j] = bitmap->green[j] = bitmap->blue[j] = brightness > 100 ? 255 : 0;
+        }
+    }
+}
+
 static void greyscale_split_work(native_bitmap* bitmap, int start, int end)
 {
     for(int i=start; i<end; ++i)
@@ -102,4 +117,9 @@ void invert_colors(native_bitmap* bitmap, int number_of_cores)
 void greyscale(native_bitmap* bitmap, int number_of_cores)
 {
     split_work_between_threads(bitmap, number_of_cores*2, greyscale_split_work);
+}
+
+void black_or_white(native_bitmap* bitmap, int number_of_cores)
+{
+    split_work_between_threads(bitmap, number_of_cores*2, black_or_white_split_work);
 }

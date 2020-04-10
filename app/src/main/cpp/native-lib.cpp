@@ -52,3 +52,10 @@ Java_com_example_imageprocessingapp_MainActivity_native_1greyscale(JNIEnv *env, 
 {
     greyscale(&bitmap, number_of_cores);
 }
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_example_imageprocessingapp_MainActivity_native_1black_1or_1white(JNIEnv *env, jobject thiz)
+{
+    black_or_white(&bitmap, number_of_cores);
+}

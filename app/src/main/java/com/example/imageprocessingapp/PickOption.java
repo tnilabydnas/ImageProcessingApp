@@ -23,7 +23,7 @@ public class PickOption extends AppCompatActivity {
         setTitle("Choose an option");
 
         ListView listView1 = findViewById(R.id.optionsListView);
-        String[] someOptions = new String[] { "Invert colors", "Greyscale"};
+        String[] someOptions = new String[] { "Invert colors", "Greyscale", "Black or white"};
         ArrayList<String> optionArrayList = new ArrayList<String>();
         optionArrayList.addAll( Arrays.asList(someOptions) );
         
