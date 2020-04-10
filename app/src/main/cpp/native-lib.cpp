@@ -4,11 +4,14 @@
 #include <string>
 
 static native_bitmap bitmap;
+static unsigned int number_of_cores;
+
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_example_imageprocessingapp_MainActivity_native_1init_1bitmap(JNIEnv *env, jobject thiz, jint width, jint height)
+Java_com_example_imageprocessingapp_MainActivity_native_1init_1bitmap(JNIEnv *env, jobject thiz, jint width, jint height, jint numberOfCores)
 {
     init_bitmap_memory(&bitmap,width,height);
+    number_of_cores = numberOfCores;
 }
 
 extern "C"
@@ -40,5 +43,5 @@ extern "C"
 JNIEXPORT void JNICALL
 Java_com_example_imageprocessingapp_MainActivity_native_1invert_1colors(JNIEnv *env, jobject thiz)
 {
-    invert_colors(&bitmap);
+    invert_colors(&bitmap, number_of_cores);
 }

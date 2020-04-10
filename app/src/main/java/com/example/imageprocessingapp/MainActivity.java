@@ -155,12 +155,12 @@ public class MainActivity extends AppCompatActivity {
                     default:
                         break;
                 }
-
+                long endTime = System.nanoTime();
                 getBitmapFromNative();
                 ImageView imageView = findViewById(R.id.loadedImage);
                 imageView.setImageBitmap(currentlyVisibleBitmap);
 
-                long endTime = System.nanoTime();
+
                 String toPrint = "Total time taken: " + String.valueOf( (endTime-startTime)/1000000 ) + "ms";
                 Toast.makeText(getApplicationContext(),toPrint,Toast.LENGTH_LONG).show();
             }
@@ -170,7 +170,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void processImage() {
         if(currentlyVisibleBitmap != null) {
-            native_init_bitmap(currentlyVisibleBitmap.getWidth(), currentlyVisibleBitmap.getHeight());
+            native_init_bitmap(currentlyVisibleBitmap.getWidth(), currentlyVisibleBitmap.getHeight(), Runtime.getRuntime().availableProcessors());
             sendBitmapToNative();
 
             startActivityForResult(new Intent(MainActivity.this, PickOption.class), PICK_OPTION_REQUEST);
@@ -259,7 +259,7 @@ public class MainActivity extends AppCompatActivity {
         currentlyVisibleBitmap = bitmap;
     }
 
-    private native void native_init_bitmap(int width, int height);
+    private native void native_init_bitmap(int width, int height, int numberOfCores);
     private native void native_set_bitmap_row(int i, int[] pixels);
     private native void native_get_bitmap_row(int i, int[] pixels);
     private native void native_destroy_bitmap();

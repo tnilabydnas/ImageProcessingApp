@@ -3,6 +3,7 @@
 //
 #include "bitmap.h"
 #include <android/log.h>
+#include <thread>
 #define LOG __android_log_print(ANDROID_LOG_VERBOSE, "ImageProcessingApp",
 
 void init_bitmap_memory(native_bitmap* bitmap, int width, int height)
@@ -44,13 +45,37 @@ void delete_bitmap(native_bitmap* bitmap)
     delete[] bitmap->blue;
 }
 
-void invert_colors(native_bitmap* bitmap)
+static void invert_colors_split_work(native_bitmap* bitmap, int start, int end)
 {
-    for(int i=0; i<bitmap->height; ++i)
-        for(int j=0; j<bitmap->width; ++j)
+    for(int i = start; i<end; ++i)
+    {
+        int offset = bitmap->width * i;
+        int cap = offset + bitmap->width;
+        for(int j = offset; j<cap; ++j)
         {
-            bitmap->red[(bitmap->width * i)+j] = 255 - bitmap->red[(bitmap->width * i)+j];
-            bitmap->green[(bitmap->width * i)+j] = 255 - bitmap->green[(bitmap->width * i)+j];
-            bitmap->blue[(bitmap->width * i)+j] = 255 - bitmap->blue[(bitmap->width * i)+j];
+            bitmap->red[j] = 255 - bitmap->red[j];
+            bitmap->green[j] = 255 - bitmap->green[j];
+            bitmap->blue[j] = 255 - bitmap->blue[j];
         }
+    }
+}
+
+void invert_colors(native_bitmap* bitmap, int number_of_cores)
+{
+    
+    std::thread threads[number_of_cores];
+
+    int startAt = 0;
+    int endAt = (int)(bitmap->height / number_of_cores);
+    for(int i=0; i<number_of_cores - 1; ++i)
+    {
+        threads[i] = std::thread(invert_colors_split_work,bitmap, startAt, endAt);
+        startAt = endAt;
+        endAt += (int)(bitmap->height / number_of_cores);
+    }
+    if(number_of_cores > 1)
+        threads[number_of_cores - 1] = std::thread(invert_colors_split_work,bitmap, startAt, bitmap->height);
+
+    for(int i=0;i<number_of_cores;++i)
+        threads[i].join();
 }
