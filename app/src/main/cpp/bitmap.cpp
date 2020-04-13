@@ -5,7 +5,9 @@
 #include <android/log.h>
 #include <thread>
 
-#define LOG __android_log_print(ANDROID_LOG_VERBOSE, "ImageProcessingApp",
+#define LOG __android_log_print(ANDROID_LOG_DEBUG, "ImageProcessingApp",
+static const int kernel_edge_detection_matrix[] = {-1,-1,-1,-1,8,-1,-1,-1,-1};
+static const int kernel_sharpen_filter[] ={0,-1,0,-1,5,-1,0,-1,0};
 
 void init_bitmap_memory(native_bitmap* bitmap, int width, int height)
 {
@@ -20,8 +22,8 @@ void init_bitmap_memory(native_bitmap* bitmap, int width, int height)
 
 void set_bitmap_row_from_integers(native_bitmap* bitmap, int index, int* pixels)
 {
-    unsigned int i = (bitmap->width * index) + bitmap->width - 1;
-    unsigned int x;
+    int i = (bitmap->width * index) + bitmap->width - 1;
+    int x;
     for(x = bitmap->width; x--; --i)
     {
         bitmap->red[i] = red(pixels[x]);
@@ -31,8 +33,8 @@ void set_bitmap_row_from_integers(native_bitmap* bitmap, int index, int* pixels)
 }
 void get_bitmap_row_as_integers(native_bitmap* bitmap, int index, int* pixels)
 {
-    unsigned int i = (bitmap->width * index) + bitmap->width - 1;
-    unsigned int x;
+    int i = (bitmap->width * index) + bitmap->width - 1;
+    int x;
     for(x = bitmap->width; x--; --i)
     {
         pixels[x] = rgb( (int)(*bitmap).red[i], (int)(*bitmap).green[i], (int)(*bitmap).blue[i] );
@@ -109,6 +111,35 @@ static void greyscale_split_work(native_bitmap* bitmap, int start, int end)
     }
 }
 
+static void kernel_3x3_split_work(native_bitmap* bitmap, native_bitmap* result_bitmap, int Start, int End, const int* filter_values)
+{
+    for(int i=Start; i<End; ++i)
+    {
+        int offset = bitmap->width * i;
+        int cap = offset + bitmap->width - 1;
+        for(int j = offset + 1; j<cap; ++j)
+        {
+            int red_value = 0;
+            int green_value = 0;
+            int blue_value = 0;
+            int start = j - bitmap->width - 1;
+            for(int ii=0;ii<3;++ii)
+            {
+                int inside_offset = bitmap->width * ii;
+                for(int jj=0; jj<3;++jj)
+                {
+                    red_value += filter_values[ii+ii+ii + jj] * bitmap->red[start + inside_offset + jj];
+                    green_value += filter_values[ii+ii+ii + jj] * bitmap->green[start + inside_offset + jj];
+                    blue_value += filter_values[ii+ii+ii + jj] * bitmap->blue[start + inside_offset + jj];
+                }
+            }
+            result_bitmap->red[j] = red_value < 0 ? 0 : red_value > 255 ? 255 : red_value;
+            result_bitmap->green[j] = green_value < 0 ? 0 : green_value > 255 ? 255 : green_value;
+            result_bitmap->blue[j] = blue_value < 0 ? 0 : blue_value > 255 ? 255 : blue_value;
+        }
+    }
+}
+
 void invert_colors(native_bitmap* bitmap, int number_of_cores)
 {
     split_work_between_threads(bitmap, number_of_cores*2, invert_colors_split_work);
@@ -122,4 +153,59 @@ void greyscale(native_bitmap* bitmap, int number_of_cores)
 void black_or_white(native_bitmap* bitmap, int number_of_cores)
 {
     split_work_between_threads(bitmap, number_of_cores*2, black_or_white_split_work);
+}
+
+void apply_3x3_kernel(native_bitmap* bitmap, int number_of_threads, const int* filter_values)
+{
+    native_bitmap* result_bitmap = new native_bitmap;
+    init_bitmap_memory(result_bitmap,bitmap->width, bitmap->height);
+
+//Set the edges
+    int last_row = (bitmap->height - 1) * bitmap->width;
+    for(int i=0;i<bitmap->width; ++i)
+    {
+        result_bitmap->red[i] = result_bitmap->red[last_row + i] = 0;
+        result_bitmap->green[i] = result_bitmap->green[last_row + i] = 0;
+        result_bitmap->blue[i] = result_bitmap->blue[last_row + i] = 0;
+    }
+
+    for(int i=0;i<bitmap->height;++i)
+    {
+        int offset = i*bitmap->width;
+        result_bitmap->red[offset] = result_bitmap->red[offset + bitmap->width - 1] = 0;
+        result_bitmap->green[offset] = result_bitmap->green[offset + bitmap->width - 1] = 0;
+        result_bitmap->blue[offset] = result_bitmap->blue[offset + bitmap->width - 1] = 0;
+    }
+//----------------
+
+    std::thread threads[number_of_threads];
+    int incrementer = bitmap->height/number_of_threads;
+    int workStart = 1;
+    int workEnd = incrementer;
+    for(int i=0; i<number_of_threads - 1; ++i)
+    {
+        threads[i] = std::thread(kernel_3x3_split_work, bitmap, result_bitmap, workStart, workEnd, filter_values);
+        workStart = workEnd;
+        workEnd += incrementer;
+    }
+    threads[number_of_threads - 1] = std::thread(kernel_3x3_split_work, bitmap, result_bitmap, workStart, bitmap->height - 1, filter_values);
+
+    for(int i=0;i<number_of_threads;++i)
+        threads[i].join();
+
+    memcpy(bitmap->red, result_bitmap->red, bitmap->width * bitmap->height);
+    memcpy(bitmap->green, result_bitmap->green, bitmap->width * bitmap->height);
+    memcpy(bitmap->blue, result_bitmap->blue, bitmap->width * bitmap->height);
+    delete_bitmap(result_bitmap);
+    delete result_bitmap;
+}
+
+void edge_detection(native_bitmap* bitmap, int number_of_cores)
+{
+    apply_3x3_kernel(bitmap,number_of_cores * 8, kernel_edge_detection_matrix);
+}
+
+void sharpen_filter(native_bitmap* bitmap, int number_of_cores)
+{
+    apply_3x3_kernel(bitmap, number_of_cores * 8, kernel_sharpen_filter);
 }

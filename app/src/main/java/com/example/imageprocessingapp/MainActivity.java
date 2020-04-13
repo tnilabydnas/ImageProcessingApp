@@ -158,6 +158,15 @@ public class MainActivity extends AppCompatActivity {
                         native_black_or_white();
                         break;
 
+                    case 3:
+                        startTime = System.nanoTime();
+                        native_edge_detection();
+                        break;
+
+                    case 4:
+                        startTime = System.nanoTime();
+                        native_sharpen_filter();
+
                     default:
                         break;
                 }
@@ -273,4 +282,6 @@ public class MainActivity extends AppCompatActivity {
     private native void native_invert_colors();
     private native void native_greyscale();
     private native void native_black_or_white();
+    private native void native_edge_detection();
+    private native void native_sharpen_filter();
 }

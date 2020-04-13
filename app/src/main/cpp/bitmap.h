@@ -5,6 +5,8 @@
 #ifndef IMAGEPROCESSINGAPP_BITMAP_H
 #define IMAGEPROCESSINGAPP_BITMAP_H
 
+#include <cstdint>
+
 struct native_bitmap
 {
     int width;
@@ -23,6 +25,8 @@ void delete_bitmap(native_bitmap*);
 void invert_colors(native_bitmap*, int);
 void greyscale(native_bitmap*, int);
 void black_or_white(native_bitmap*, int);
+void edge_detection(native_bitmap*, int);
+void sharpen_filter(native_bitmap*, int);
 
 inline uint8_t red(int pixel) { return (uint8_t)((pixel >> 16) & 0xFF); }
 inline uint8_t green(int pixel) { return (uint8_t)((pixel >> 8) & 0xFF); }

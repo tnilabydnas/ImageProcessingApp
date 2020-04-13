@@ -59,3 +59,17 @@ Java_com_example_imageprocessingapp_MainActivity_native_1black_1or_1white(JNIEnv
 {
     black_or_white(&bitmap, number_of_cores);
 }
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_example_imageprocessingapp_MainActivity_native_1edge_1detection(JNIEnv *env, jobject thiz)
+{
+    edge_detection(&bitmap, number_of_cores);
+}
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_example_imageprocessingapp_MainActivity_native_1sharpen_1filter(JNIEnv *env, jobject thiz)
+{
+    sharpen_filter(&bitmap, number_of_cores);
+}
