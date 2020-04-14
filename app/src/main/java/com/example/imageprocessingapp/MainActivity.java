@@ -166,6 +166,7 @@ public class MainActivity extends AppCompatActivity {
                     case 4:
                         startTime = System.nanoTime();
                         native_sharpen_filter();
+                        break;
 
                     default:
                         break;

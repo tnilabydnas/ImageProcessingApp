@@ -2,6 +2,7 @@ package com.example.imageprocessingapp;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import android.app.ProgressDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -36,6 +37,10 @@ public class PickOption extends AppCompatActivity {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position
                     , long id) {
+                ProgressDialog progressDialog = new ProgressDialog(PickOption.this);
+                progressDialog.show();
+                progressDialog.setContentView(R.layout.progress_dialog);
+                progressDialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
 
                 Intent intent = new Intent();
                 intent.putExtra("optionChosen", position);
