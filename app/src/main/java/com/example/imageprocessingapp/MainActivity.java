@@ -42,6 +42,7 @@ public class MainActivity extends AppCompatActivity {
     private final int PICK_OPTION_REQUEST = 4;
     private Bitmap currentlyVisibleBitmap;
     private Bitmap undoBitmap = null;
+    private boolean undoDone = false;
     private Drawable initialLoadButton;
 
     static {
@@ -208,11 +209,22 @@ public class MainActivity extends AppCompatActivity {
 
     private void undoProcessing() {
         if(undoBitmap != null) {
+            Bitmap toDispose = currentlyVisibleBitmap;
             currentlyVisibleBitmap = undoBitmap;
-            undoBitmap = null;
+            undoBitmap = toDispose;
 
             ImageView imageView = findViewById(R.id.loadedImage);
             imageView.setImageBitmap(currentlyVisibleBitmap);
+
+            Button button = findViewById(R.id.undoButton);
+            if(undoDone) {
+                button.setText("Undo");
+                undoDone = false;
+            }
+            else {
+                button.setText("Redo");
+                undoDone = true;
+            }
         }
         else {
             Toast.makeText(getApplicationContext(),"Can't UNDO",Toast.LENGTH_SHORT).show();
