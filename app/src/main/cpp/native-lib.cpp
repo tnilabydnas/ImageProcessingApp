@@ -73,3 +73,10 @@ Java_com_example_imageprocessingapp_MainActivity_native_1sharpen_1filter(JNIEnv 
 {
     sharpen_filter(&bitmap, number_of_cores);
 }
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_example_imageprocessingapp_MainActivity_native_1gaussian_1blur(JNIEnv *env, jobject thiz)
+{
+    gaussian_blur(&bitmap, number_of_cores);
+}

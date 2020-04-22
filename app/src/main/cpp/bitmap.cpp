@@ -6,8 +6,9 @@
 #include <thread>
 
 #define LOG __android_log_print(ANDROID_LOG_DEBUG, "ImageProcessingApp",
-static const int kernel_edge_detection_matrix[] = {-1,-1,-1,-1,8,-1,-1,-1,-1};
-static const int kernel_sharpen_filter[] ={0,-1,0,-1,5,-1,0,-1,0};
+static const float kernel_edge_detection_matrix[] = {-1,-1,-1,-1,8,-1,-1,-1,-1};
+static const float kernel_sharpen_filter[] ={0,-1,0,-1,5,-1,0,-1,0};
+static const float kernel_gaussian_blur_matrix[] = {0.0625,0.125,0.0625,0.125,0.25,0.125,0.0625,0.125,0.0625};
 
 void init_bitmap_memory(native_bitmap* bitmap, int width, int height)
 {
@@ -111,7 +112,7 @@ static void greyscale_split_work(native_bitmap* bitmap, int start, int end)
     }
 }
 
-static void kernel_3x3_split_work(native_bitmap* bitmap, native_bitmap* result_bitmap, int Start, int End, const int* filter_values)
+static void kernel_3x3_split_work(native_bitmap* bitmap, native_bitmap* result_bitmap, int Start, int End, const float* filter_values)
 {
     for(int i=Start; i<End; ++i)
     {
@@ -119,9 +120,9 @@ static void kernel_3x3_split_work(native_bitmap* bitmap, native_bitmap* result_b
         int cap = offset + bitmap->width - 1;
         for(int j = offset + 1; j<cap; ++j)
         {
-            int red_value = 0;
-            int green_value = 0;
-            int blue_value = 0;
+            float red_value = .0;
+            float green_value = .0;
+            float blue_value = .0;
             int start = j - bitmap->width - 1;
             for(int ii=0;ii<3;++ii)
             {
@@ -133,9 +134,9 @@ static void kernel_3x3_split_work(native_bitmap* bitmap, native_bitmap* result_b
                     blue_value += filter_values[ii+ii+ii + jj] * bitmap->blue[start + inside_offset + jj];
                 }
             }
-            result_bitmap->red[j] = red_value < 0 ? 0 : red_value > 255 ? 255 : red_value;
-            result_bitmap->green[j] = green_value < 0 ? 0 : green_value > 255 ? 255 : green_value;
-            result_bitmap->blue[j] = blue_value < 0 ? 0 : blue_value > 255 ? 255 : blue_value;
+            result_bitmap->red[j] = red_value < .0 ? 0 : red_value > 255.0 ? 255 : static_cast<int>(red_value);
+            result_bitmap->green[j] = green_value < .0 ? 0 : green_value > 255.0 ? 255 : static_cast<int>(green_value);
+            result_bitmap->blue[j] = blue_value < .0 ? 0 : blue_value > 255.0 ? 255 : static_cast<int>(blue_value);
         }
     }
 }
@@ -155,7 +156,7 @@ void black_or_white(native_bitmap* bitmap, int number_of_cores)
     split_work_between_threads(bitmap, number_of_cores*2, black_or_white_split_work);
 }
 
-void apply_3x3_kernel(native_bitmap* bitmap, int number_of_threads, const int* filter_values)
+void apply_3x3_kernel(native_bitmap* bitmap, int number_of_threads, const float* filter_values)
 {
     native_bitmap* result_bitmap = new native_bitmap;
     init_bitmap_memory(result_bitmap,bitmap->width, bitmap->height);
@@ -208,4 +209,9 @@ void edge_detection(native_bitmap* bitmap, int number_of_cores)
 void sharpen_filter(native_bitmap* bitmap, int number_of_cores)
 {
     apply_3x3_kernel(bitmap, number_of_cores * 8, kernel_sharpen_filter);
+}
+
+void gaussian_blur(native_bitmap* bitmap, int number_of_cores)
+{
+    apply_3x3_kernel(bitmap, number_of_cores * 8, kernel_gaussian_blur_matrix);
 }

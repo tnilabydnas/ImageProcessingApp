@@ -173,6 +173,11 @@ public class MainActivity extends AppCompatActivity {
                         native_sharpen_filter();
                         break;
 
+                    case 5:
+                        startTime = System.nanoTime();
+                        native_gaussian_blur();
+                        break;
+
                     default:
                         break;
                 }
@@ -300,4 +305,5 @@ public class MainActivity extends AppCompatActivity {
     private native void native_black_or_white();
     private native void native_edge_detection();
     private native void native_sharpen_filter();
+    private native void native_gaussian_blur();
 }
