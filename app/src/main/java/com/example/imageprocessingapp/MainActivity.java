@@ -132,6 +132,10 @@ public class MainActivity extends AppCompatActivity {
                     button.setBackground(initialLoadButton);
                     initialLoadButton = null;
                 }
+                Button button = findViewById(R.id.undoButton);
+                button.setText("Undo");
+                undoBitmap = null;
+                undoDone = false;
             } catch (IOException e) {
                 e.printStackTrace();
             }
@@ -176,7 +180,9 @@ public class MainActivity extends AppCompatActivity {
                 getBitmapFromNative();
                 ImageView imageView = findViewById(R.id.loadedImage);
                 imageView.setImageBitmap(currentlyVisibleBitmap);
-
+                undoDone = false;
+                Button button = findViewById(R.id.undoButton);
+                button.setText("Undo");
 
                 String toPrint = "Total time taken: " + String.valueOf( (endTime-startTime)/1000000 ) + "ms";
                 Toast.makeText(getApplicationContext(),toPrint,Toast.LENGTH_LONG).show();
@@ -216,15 +222,12 @@ public class MainActivity extends AppCompatActivity {
             ImageView imageView = findViewById(R.id.loadedImage);
             imageView.setImageBitmap(currentlyVisibleBitmap);
 
+            undoDone = !undoDone;
             Button button = findViewById(R.id.undoButton);
-            if(undoDone) {
-                button.setText("Undo");
-                undoDone = false;
-            }
-            else {
+            if(undoDone)
                 button.setText("Redo");
-                undoDone = true;
-            }
+            else
+                button.setText("Undo");
         }
         else {
             Toast.makeText(getApplicationContext(),"Can't UNDO",Toast.LENGTH_SHORT).show();
