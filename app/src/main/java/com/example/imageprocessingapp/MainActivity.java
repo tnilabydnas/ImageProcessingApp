@@ -165,7 +165,7 @@ public class MainActivity extends AppCompatActivity {
 
                     case 3:
                         startTime = System.nanoTime();
-                        native_edge_detection();
+                        native_enlighten_filter();
                         break;
 
                     case 4:
@@ -176,6 +176,11 @@ public class MainActivity extends AppCompatActivity {
                     case 5:
                         startTime = System.nanoTime();
                         native_gaussian_blur();
+                        break;
+
+                    case 6:
+                        startTime = System.nanoTime();
+                        native_edge_detection();
                         break;
 
                     default:
@@ -306,4 +311,5 @@ public class MainActivity extends AppCompatActivity {
     private native void native_edge_detection();
     private native void native_sharpen_filter();
     private native void native_gaussian_blur();
+    private native void native_enlighten_filter();
 }

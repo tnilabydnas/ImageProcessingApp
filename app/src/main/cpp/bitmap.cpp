@@ -9,6 +9,7 @@
 static const float kernel_edge_detection_matrix[] = {-1.f,-1.f,-1.f,-1.f,8.f,-1.f,-1.f,-1.f,-1.f};
 static const float kernel_sharpen_filter[] ={0.f,-1.f,0.f,-1.f,5.f,-1.f,0.f,-1.f,0.f};
 static const float kernel_gaussian_blur_matrix[] = {0.0625f,0.125f,0.0625f,0.125f,0.25f,0.125f,0.0625f,0.125f,0.0625f};
+static const float enlightening_filter[]={0.412453f,0.35758f,0.180423f,0.212671f,0.71516f,0.072169f,0.019334f,0.119193f,0.950227f};
 
 void init_bitmap_memory(native_bitmap* bitmap, int width, int height)
 {
@@ -227,4 +228,9 @@ void sharpen_filter(native_bitmap* bitmap, int number_of_cores)
 void gaussian_blur(native_bitmap* bitmap, int number_of_cores)
 {
     apply_3x3_kernel(bitmap, number_of_cores * 8, kernel_gaussian_blur_matrix);
+}
+
+void enlighten_filter(native_bitmap* bitmap, int number_of_cores)
+{
+    apply_3x3_kernel(bitmap, number_of_cores * 8, enlightening_filter);
 }
