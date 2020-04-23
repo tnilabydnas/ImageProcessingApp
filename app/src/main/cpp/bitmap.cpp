@@ -6,9 +6,9 @@
 #include <thread>
 
 #define LOG __android_log_print(ANDROID_LOG_DEBUG, "ImageProcessingApp",
-static const float kernel_edge_detection_matrix[] = {-1,-1,-1,-1,8,-1,-1,-1,-1};
-static const float kernel_sharpen_filter[] ={0,-1,0,-1,5,-1,0,-1,0};
-static const float kernel_gaussian_blur_matrix[] = {0.0625,0.125,0.0625,0.125,0.25,0.125,0.0625,0.125,0.0625};
+static const float kernel_edge_detection_matrix[] = {-1.f,-1.f,-1.f,-1.f,8.f,-1.f,-1.f,-1.f,-1.f};
+static const float kernel_sharpen_filter[] ={0.f,-1.f,0.f,-1.f,5.f,-1.f,0.f,-1.f,0.f};
+static const float kernel_gaussian_blur_matrix[] = {0.0625f,0.125f,0.0625f,0.125f,0.25f,0.125f,0.0625f,0.125f,0.0625f};
 
 void init_bitmap_memory(native_bitmap* bitmap, int width, int height)
 {
@@ -114,29 +114,42 @@ static void greyscale_split_work(native_bitmap* bitmap, int start, int end)
 
 static void kernel_3x3_split_work(native_bitmap* bitmap, native_bitmap* result_bitmap, int Start, int End, const float* filter_values)
 {
+    const float min_value = 0.f;
+    const float max_value = 255.f;
     for(int i=Start; i<End; ++i)
     {
         int offset = bitmap->width * i;
         int cap = offset + bitmap->width - 1;
         for(int j = offset + 1; j<cap; ++j)
         {
-            float red_value = .0;
-            float green_value = .0;
-            float blue_value = .0;
+            float red_value = min_value;
+            float green_value = min_value;
+            float blue_value = min_value;
             int start = j - bitmap->width - 1;
-            for(int ii=0;ii<3;++ii)
+
+            for(int ii = 0; ii<9; ii+=3)
             {
-                int inside_offset = bitmap->width * ii;
-                for(int jj=0; jj<3;++jj)
-                {
-                    red_value += filter_values[ii+ii+ii + jj] * bitmap->red[start + inside_offset + jj];
-                    green_value += filter_values[ii+ii+ii + jj] * bitmap->green[start + inside_offset + jj];
-                    blue_value += filter_values[ii+ii+ii + jj] * bitmap->blue[start + inside_offset + jj];
-                }
+                red_value +=
+                    filter_values[ii] * bitmap->red[start] +
+                    filter_values[ii + 1] * bitmap->red[start + 1] +
+                    filter_values[ii + 2] * bitmap->red[start + 2];
+
+                green_value +=
+                        filter_values[ii] * bitmap->green[start] +
+                        filter_values[ii + 1] * bitmap->green[start + 1] +
+                        filter_values[ii + 2] * bitmap->green[start + 2];
+
+                blue_value +=
+                        filter_values[ii] * bitmap->blue[start] +
+                        filter_values[ii + 1] * bitmap->blue[start + 1] +
+                        filter_values[ii + 2] * bitmap->blue[start + 2];
+
+                start += bitmap->width;
             }
-            result_bitmap->red[j] = red_value < .0 ? 0 : red_value > 255.0 ? 255 : static_cast<int>(red_value);
-            result_bitmap->green[j] = green_value < .0 ? 0 : green_value > 255.0 ? 255 : static_cast<int>(green_value);
-            result_bitmap->blue[j] = blue_value < .0 ? 0 : blue_value > 255.0 ? 255 : static_cast<int>(blue_value);
+
+            result_bitmap->red[j] = red_value <= min_value ? 0 : red_value >= max_value ? 255 : static_cast<int>(red_value);
+            result_bitmap->green[j] = green_value <= min_value ? 0 : green_value >= max_value ? 255 : static_cast<int>(green_value);
+            result_bitmap->blue[j] = blue_value <= min_value ? 0 : blue_value >= max_value ? 255 : static_cast<int>(blue_value);
         }
     }
 }
