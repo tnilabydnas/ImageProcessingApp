@@ -29,6 +29,8 @@ void edge_detection(native_bitmap*, int);
 void sharpen_filter(native_bitmap*, int);
 void gaussian_blur(native_bitmap*, int);
 void enlighten_filter(native_bitmap*, int);
+void increase_contrast(native_bitmap*, int);
+void decrease_contrast(native_bitmap*, int);
 
 inline uint8_t red(int pixel) { return (uint8_t)((pixel >> 16) & 0xFF); }
 inline uint8_t green(int pixel) { return (uint8_t)((pixel >> 8) & 0xFF); }

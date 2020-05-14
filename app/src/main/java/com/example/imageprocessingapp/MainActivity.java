@@ -150,35 +150,45 @@ public class MainActivity extends AppCompatActivity {
                 switch (chosenOption) {
                     case 0:
                         startTime = System.nanoTime();
-                        native_invert_colors();
+                        native_increase_contrast();
                         break;
 
                     case 1:
                         startTime = System.nanoTime();
-                        native_greyscale();
+                        native_decrease_contrast();
                         break;
 
                     case 2:
                         startTime = System.nanoTime();
-                        native_black_or_white();
+                        native_invert_colors();
                         break;
 
                     case 3:
                         startTime = System.nanoTime();
-                        native_enlighten_filter();
+                        native_greyscale();
                         break;
 
                     case 4:
                         startTime = System.nanoTime();
-                        native_sharpen_filter();
+                        native_black_or_white();
                         break;
 
                     case 5:
                         startTime = System.nanoTime();
-                        native_gaussian_blur();
+                        native_enlighten_filter();
                         break;
 
                     case 6:
+                        startTime = System.nanoTime();
+                        native_sharpen_filter();
+                        break;
+
+                    case 7:
+                        startTime = System.nanoTime();
+                        native_gaussian_blur();
+                        break;
+
+                    case 8:
                         startTime = System.nanoTime();
                         native_edge_detection();
                         break;
@@ -305,6 +315,8 @@ public class MainActivity extends AppCompatActivity {
     private native void native_get_bitmap_row(int i, int[] pixels);
     private native void native_destroy_bitmap();
 
+    private native void native_increase_contrast();
+    private native void native_decrease_contrast();
     private native void native_invert_colors();
     private native void native_greyscale();
     private native void native_black_or_white();

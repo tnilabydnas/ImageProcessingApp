@@ -113,6 +113,36 @@ static void greyscale_split_work(native_bitmap* bitmap, int start, int end)
     }
 }
 
+static void increase_contrast_split_work(native_bitmap* bitmap, int start, int end)
+{
+    for(int i=start; i<end; ++i)
+    {
+        int offset = bitmap->width * i;
+        int cap = offset + bitmap->width;
+        for(int j = offset; j<cap; ++j)
+        {
+            bitmap->red[j] = bitmap->red[j] >= 222 ? 255 : bitmap->red[j] * 1.15;
+            bitmap->green[j] = bitmap->green[j] >= 222 ? 255 : bitmap->green[j] * 1.15;
+            bitmap->blue[j] = bitmap->blue[j] >= 222 ? 255 : bitmap->blue[j] * 1.15;
+        }
+    }
+}
+
+static void decrease_contrast_split_work(native_bitmap* bitmap, int start, int end)
+{
+    for(int i=start; i<end; ++i)
+    {
+        int offset = bitmap->width * i;
+        int cap = offset + bitmap->width;
+        for(int j = offset; j<cap; ++j)
+        {
+            bitmap->red[j] *= 0.85;
+            bitmap->green[j] *= 0.85;
+            bitmap->blue[j] *= 0.85;
+        }
+    }
+}
+
 static void kernel_3x3_split_work(native_bitmap* bitmap, native_bitmap* result_bitmap, int Start, int End, const float* filter_values)
 {
     const float min_value = 0.f;
@@ -168,6 +198,16 @@ void greyscale(native_bitmap* bitmap, int number_of_cores)
 void black_or_white(native_bitmap* bitmap, int number_of_cores)
 {
     split_work_between_threads(bitmap, number_of_cores*2, black_or_white_split_work);
+}
+
+void increase_contrast(native_bitmap* bitmap, int num_of_cores)
+{
+    split_work_between_threads(bitmap, num_of_cores * 4, increase_contrast_split_work);
+}
+
+void decrease_contrast(native_bitmap* bitmap, int num_of_cores)
+{
+    split_work_between_threads(bitmap, num_of_cores * 4, decrease_contrast_split_work);
 }
 
 void apply_3x3_kernel(native_bitmap* bitmap, int number_of_threads, const float* filter_values)

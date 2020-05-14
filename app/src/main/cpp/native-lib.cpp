@@ -87,3 +87,17 @@ Java_com_example_imageprocessingapp_MainActivity_native_1enlighten_1filter(JNIEn
 {
     enlighten_filter(&bitmap, number_of_cores);
 }
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_example_imageprocessingapp_MainActivity_native_1increase_1contrast(JNIEnv *env, jobject thiz)
+{
+    increase_contrast(&bitmap, number_of_cores);
+}
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_example_imageprocessingapp_MainActivity_native_1decrease_1contrast(JNIEnv *env,  jobject thiz)
+{
+    decrease_contrast(&bitmap, number_of_cores);
+}
