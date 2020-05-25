@@ -32,9 +32,9 @@ void enlighten_filter(native_bitmap*, int);
 void increase_contrast(native_bitmap*, int);
 void decrease_contrast(native_bitmap*, int);
 
-inline uint8_t red(int pixel) { return (uint8_t)((pixel >> 16) & 0xFF); }
-inline uint8_t green(int pixel) { return (uint8_t)((pixel >> 8) & 0xFF); }
-inline uint8_t blue(int pixel) { return (uint8_t)(pixel & 0xFF); }
+inline uint8_t red(int pixel) { return (pixel >> 16) & 0xFF; }
+inline uint8_t green(int pixel) { return (pixel >> 8) & 0xFF; }
+inline uint8_t blue(int pixel) { return pixel & 0xFF; }
 inline int rgb(int red, int green, int blue) { return (0xFF << 24) | (red << 16) | (green << 8) | blue; }
 
 

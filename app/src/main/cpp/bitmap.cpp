@@ -147,9 +147,9 @@ static void kernel_3x3_split_work(native_bitmap* bitmap, native_bitmap* result_b
 {
     const float min_value = 0.f;
     const float max_value = 255.f;
+    int offset = Start * bitmap->width;
     for(int i=Start; i<End; ++i)
     {
-        int offset = bitmap->width * i;
         int cap = offset + bitmap->width - 1;
         for(int j = offset + 1; j<cap; ++j)
         {
@@ -182,6 +182,7 @@ static void kernel_3x3_split_work(native_bitmap* bitmap, native_bitmap* result_b
             result_bitmap->green[j] = green_value <= min_value ? 0 : green_value >= max_value ? 255 : static_cast<int>(green_value);
             result_bitmap->blue[j] = blue_value <= min_value ? 0 : blue_value >= max_value ? 255 : static_cast<int>(blue_value);
         }
+        offset += bitmap->width;
     }
 }
 
