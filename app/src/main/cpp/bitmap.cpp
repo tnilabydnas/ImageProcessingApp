@@ -201,12 +201,12 @@ void black_or_white(native_bitmap* bitmap, int number_of_cores)
     split_work_between_threads(bitmap, number_of_cores*2, black_or_white_split_work);
 }
 
-void increase_contrast(native_bitmap* bitmap, int num_of_cores)
+void increase_brightness(native_bitmap* bitmap, int num_of_cores)
 {
     split_work_between_threads(bitmap, num_of_cores * 4, increase_contrast_split_work);
 }
 
-void decrease_contrast(native_bitmap* bitmap, int num_of_cores)
+void decrease_brightness(native_bitmap* bitmap, int num_of_cores)
 {
     split_work_between_threads(bitmap, num_of_cores * 4, decrease_contrast_split_work);
 }
