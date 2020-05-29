@@ -113,7 +113,7 @@ static void greyscale_split_work(native_bitmap* bitmap, int start, int end)
     }
 }
 
-static void increase_contrast_split_work(native_bitmap* bitmap, int start, int end)
+static void increase_brightness_split_work(native_bitmap* bitmap, int start, int end)
 {
     for(int i=start; i<end; ++i)
     {
@@ -128,7 +128,7 @@ static void increase_contrast_split_work(native_bitmap* bitmap, int start, int e
     }
 }
 
-static void decrease_contrast_split_work(native_bitmap* bitmap, int start, int end)
+static void decrease_brightness_split_work(native_bitmap* bitmap, int start, int end)
 {
     for(int i=start; i<end; ++i)
     {
@@ -203,12 +203,12 @@ void black_or_white(native_bitmap* bitmap, int number_of_cores)
 
 void increase_brightness(native_bitmap* bitmap, int num_of_cores)
 {
-    split_work_between_threads(bitmap, num_of_cores * 4, increase_contrast_split_work);
+    split_work_between_threads(bitmap, num_of_cores * 4, increase_brightness_split_work);
 }
 
 void decrease_brightness(native_bitmap* bitmap, int num_of_cores)
 {
-    split_work_between_threads(bitmap, num_of_cores * 4, decrease_contrast_split_work);
+    split_work_between_threads(bitmap, num_of_cores * 4, decrease_brightness_split_work);
 }
 
 void apply_3x3_kernel(native_bitmap* bitmap, int number_of_threads, const float* filter_values)
