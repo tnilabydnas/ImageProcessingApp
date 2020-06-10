@@ -87,3 +87,11 @@ Java_com_example_imageprocessingapp_MainActivity_native_1enlighten_1filter(JNIEn
 {
     enlighten_filter(&bitmap, number_of_cores);
 }
+
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_example_imageprocessingapp_MainActivity_native_1emboss_1filter(JNIEnv *env, jobject thiz)
+{
+    emboss_filter(&bitmap, number_of_cores);
+}

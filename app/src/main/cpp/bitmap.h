@@ -31,6 +31,7 @@ void gaussian_blur(native_bitmap*, int);
 void enlighten_filter(native_bitmap*, int);
 void increase_brightness(native_bitmap*, int);
 void decrease_brightness(native_bitmap*, int);
+void emboss_filter(native_bitmap*, int);
 
 inline uint8_t red(int pixel) { return (pixel >> 16) & 0xFF; }
 inline uint8_t green(int pixel) { return (pixel >> 8) & 0xFF; }

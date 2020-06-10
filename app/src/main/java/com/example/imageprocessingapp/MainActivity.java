@@ -184,6 +184,11 @@ public class MainActivity extends AppCompatActivity {
                         native_edge_detection();
                         break;
 
+                    case 7:
+                        startTime = System.nanoTime();
+                        native_emboss_filter();
+                        break;
+
                     default:
                         break;
                 }
@@ -313,4 +318,5 @@ public class MainActivity extends AppCompatActivity {
     private native void native_sharpen_filter();
     private native void native_gaussian_blur();
     private native void native_enlighten_filter();
+    private native void native_emboss_filter();
 }
