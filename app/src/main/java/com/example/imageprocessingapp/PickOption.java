@@ -24,7 +24,7 @@ public class PickOption extends AppCompatActivity {
         setTitle("Choose an option");
 
         ListView listView1 = findViewById(R.id.optionsListView);
-        String[] someOptions = new String[] { "Invert colors", "Greyscale", "Black or white", "Enlighten", "Sharpen", "Blur", "Outline", "Emboss"};
+        String[] someOptions = new String[] { "Invert colors", "Greyscale", "Black or white", "Enlighten", "Sharpen", "Blur", "Outline", "Emboss","Sobel"};
         ArrayList<String> optionArrayList = new ArrayList<String>();
         optionArrayList.addAll( Arrays.asList(someOptions) );
         

@@ -189,6 +189,10 @@ public class MainActivity extends AppCompatActivity {
                         native_emboss_filter();
                         break;
 
+                    case 8:
+                        startTime = System.nanoTime();
+                        native_sobel_filter();
+
                     default:
                         break;
                 }
@@ -319,4 +323,5 @@ public class MainActivity extends AppCompatActivity {
     private native void native_gaussian_blur();
     private native void native_enlighten_filter();
     private native void native_emboss_filter();
+    private native void native_sobel_filter();
 }
